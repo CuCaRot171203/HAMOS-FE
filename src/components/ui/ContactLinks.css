@@ -1,0 +1,66 @@
+.contact-links {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 640px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-links > li {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+.contact-links > .contact-link-email {
+  grid-column: span 3;
+}
+
+.contact-links a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.contact-links a:hover {
+  border-color: var(--brand-emphasis);
+  background: color-mix(in srgb, var(--brand-emphasis) 8%, var(--bg));
+}
+
+.contact-link-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--brand-emphasis);
+}
+
+.contact-link-heading svg {
+  width: 17px;
+  height: 17px;
+}
+
+.contact-link-value {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .contact-links > .contact-link-email {
+    grid-column: 1 / -1;
+  }
+
+  .contact-links a {
+    padding-inline: 10px;
+  }
+}

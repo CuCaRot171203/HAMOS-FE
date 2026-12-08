@@ -1,0 +1,40 @@
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.cursor-glow::before {
+  content: '';
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  left: -280px;
+  top: -280px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(168 201 154 / 0.13) 0%,
+    rgb(244 197 66 / 0.055) 32%,
+    transparent 68%
+  );
+}
+
+:root[data-theme='dark'] .cursor-glow::before {
+  background: radial-gradient(
+    circle,
+    rgb(168 201 154 / 0.1) 0%,
+    rgb(244 197 66 / 0.035) 32%,
+    transparent 68%
+  );
+}
+
+.cursor-glow[data-visible='true'] {
+  opacity: 1;
+}

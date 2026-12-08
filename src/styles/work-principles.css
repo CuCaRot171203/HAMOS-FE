@@ -1,0 +1,204 @@
+.work-principles {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100%;
+  margin: 0;
+  padding-block: clamp(32px, 4vw, 56px);
+  border-block: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.work-principles > .container {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--page-gutter);
+}
+
+.work-principles-light {
+  position: absolute;
+  z-index: 0;
+  inset: -100px -15%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 55%, rgb(168 201 154 / 0.32), transparent 55%),
+    radial-gradient(ellipse at 78% 65%, rgb(244 197 66 / 0.16), transparent 48%);
+  filter: blur(24px);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-principles-light {
+    opacity: 0;
+    transform: translate3d(0, var(--principles-shift, 0px), 0);
+  }
+
+  .work-principles[data-illuminated] .work-principles-light {
+    animation: principles-illuminate 1.8s ease-out both;
+  }
+
+  .work-principles-light::after {
+    content: '';
+    position: absolute;
+    inset-block: -50%;
+    left: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgb(168 201 154 / 0.3), rgb(244 197 66 / 0.18), transparent);
+    opacity: 0;
+  }
+
+  .work-principles[data-illuminated] .work-principles-light::after {
+    animation: principles-light-sweep 2s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  }
+}
+
+@keyframes principles-illuminate {
+  0% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+@keyframes principles-light-sweep {
+  0% { transform: translateX(-100%) skewX(-20deg); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateX(400%) skewX(-20deg); opacity: 0; }
+}
+
+.work-principles-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px 48px;
+  margin-bottom: 32px;
+}
+
+.work-principles-heading h2 {
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.work-principles-intro {
+  max-width: 360px;
+  color: var(--muted);
+}
+
+.work-principles-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.work-principle {
+  position: relative;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.work-principle::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--brand-emphasis);
+  transition: width 0.3s ease;
+}
+
+.work-principle:hover::before {
+  width: 100%;
+}
+
+.work-principle-mark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.work-principle-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--brand-emphasis) 20%, transparent);
+  border-radius: 15px;
+  color: var(--brand-emphasis);
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.work-principle-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.work-principle-number {
+  color: var(--brand-emphasis);
+  font-size: 11px;
+}
+
+.work-principle h3 {
+  margin-bottom: 10px;
+  font-size: clamp(21px, 2vw, 28px);
+  letter-spacing: -0.035em;
+}
+
+.work-principle p {
+  max-width: 32ch;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .work-principles-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .work-principles-intro {
+    max-width: 520px;
+  }
+
+  .work-principles-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .work-principles-list {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .work-principle {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 16px;
+    padding-top: 16px;
+  }
+
+  .work-principle-mark {
+    grid-row: 1 / 3;
+    flex-direction: column;
+    justify-content: start;
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .work-principle h3 {
+    margin-bottom: 6px;
+  }
+
+  .work-principle p {
+    max-width: none;
+  }
+}

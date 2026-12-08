@@ -1,0 +1,127 @@
+/* A translucent optical layer, a refracted backdrop and a separate specular rim.
+   Reflection gradients describe the glass surface; they are not page decoration. */
+.glass-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--glass-fallback);
+  border: 1px solid var(--glass-rim);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 1px 0 0 var(--glass-side-light),
+    inset 0 -1px 0 var(--glass-bottom-light),
+    0 8px 28px var(--glass-shadow);
+}
+
+.liquid-glass::before,
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.liquid-glass::before {
+  z-index: -2;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: blur(8px) saturate(155%);
+  backdrop-filter: blur(8px) saturate(155%);
+}
+
+.liquid-glass::after {
+  z-index: -1;
+  background: linear-gradient(135deg, var(--glass-reflection), transparent 35%, transparent 65%, var(--glass-reflection-low));
+  box-shadow:
+    inset 0 0 0 1px var(--glass-inner-rim),
+    inset 0 2px 5px var(--glass-highlight-soft),
+    inset 0 -4px 9px var(--glass-inner-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .liquid-glass { background: transparent; }
+}
+
+/* Chromium supports SVG filters on backdrop-filter. Other engines retain blur.
+   The displacement is static, so reduced-motion users get the same finish. */
+@supports (backdrop-filter: url('#liquid-refraction') blur(1px)) {
+  .liquid-glass::before {
+    backdrop-filter: url('#liquid-refraction') blur(6px) saturate(155%);
+  }
+}
+
+.site-header {
+  top: 0;
+  padding-block: 16px;
+  background: transparent;
+  border: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.header-inner.liquid-glass {
+  min-height: 76px;
+  padding-inline: 24px;
+  border-radius: 24px;
+}
+
+.header-cta.liquid-glass {
+  border-radius: 999px;
+  --glass-tint: var(--glass-control-tint);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 1px var(--glass-bottom-light);
+}
+
+.header-cta.liquid-glass::before {
+  /* Nested glass uses the parent optical layer, avoiding repeated distortion. */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mobile-menu.liquid-glass {
+  position: fixed;
+  inset: 104px 20px auto auto;
+  width: min(420px, calc(100% - 40px));
+  height: auto;
+  max-height: calc(100svh - 128px);
+  margin: 0;
+  padding: 20px;
+  border-radius: 22px;
+  --glass-tint: var(--glass-menu-tint);
+}
+
+.mobile-menu::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mobile-menu-top { margin-bottom: 16px; }
+.mobile-menu-top .wordmark { font-size: 24px; }
+.mobile-menu nav a { padding: 16px 4px; font-size: 20px; gap: 20px; }
+.mobile-menu nav a:last-child { border-bottom: 0; }
+.mobile-menu > p {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-divider);
+  color: var(--text);
+}
+.mobile-menu nav a { border-color: var(--glass-divider); }
+.mobile-menu nav a:hover { background: var(--glass-control-tint); }
+
+@media (max-width: 767px) {
+  .site-header { padding-block: 12px; }
+  .header-inner.liquid-glass { width: calc(100% - 24px); padding-inline: 16px; min-height: 64px; border-radius: 20px; gap: 12px; }
+  .mobile-menu.liquid-glass { top: 96px; right: 12px; width: calc(100% - 24px); max-height: calc(100svh - 112px); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mobile-menu.liquid-glass { inset: 12px 12px auto auto; width: min(380px, calc(100% - 24px)); max-height: calc(100svh - 24px); }
+}

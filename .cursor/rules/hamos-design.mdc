@@ -1,0 +1,19 @@
+---
+description: Mandatory HAMOS frontend design and shared component workflow
+alwaysApply: true
+---
+
+Before planning or editing frontend code, read `AGENTS.md`, `DESIGN.md`, and `src/common/DESIGN.md`.
+
+- Reuse `src/common/HM-*.tsx` through `src/common/index.ts`.
+- Ant Design imports belong only in `src/common`.
+- Primary: pale green `#B5D6A5`; on-primary text `#18251D`.
+- UI text: 14px, Apple system font with Inter fallback.
+- Shared palette and theme: `src/common/hm-theme.ts`.
+- Shared Liquid Glass materials: `src/common/hm-components.css`.
+- Use Drawers for create/edit/details/settings/filters and confirmation Drawers for deletion.
+- Do not add modal forms, `window.confirm`, page-specific palettes or default blue controls.
+- Keep business behavior in feature folders.
+- Shared auth/workspace/UI state uses Redux Toolkit (`src/store`); form drafts stay local. Credentials never enter Redux.
+- All HMButton variants use Liquid Glass. Collapsed sidebar hover/focus labels use HMTooltip.
+- User instructions and the project overrides in DESIGN.md supersede the upstream Apple analysis.
