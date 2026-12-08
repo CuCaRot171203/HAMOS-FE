@@ -1,4 +1,4 @@
-export const dashboardPaths = { overview: '/dashboard', tasks: '/work', events: '/timeline', transactions: '/finance', mmo: '/mmo' } as const
+export const dashboardPaths = { overview: '/dashboard', tasks: '/work', events: '/timeline', transactions: '/finance', mmo: '/mmo', content: '/content', video: '/video-studio', automation: '/automation' } as const
 export type DashboardView = keyof typeof dashboardPaths
 const trimPath = (path: string) => path.replace(/\/+$/, '') || '/'
 export function isDashboardPath(path: string): boolean { return Object.values(dashboardPaths).some((value) => value === trimPath(path)) }

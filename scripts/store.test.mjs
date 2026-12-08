@@ -9,7 +9,7 @@ import { configureStore } from '@reduxjs/toolkit'
 // Compile the actual TypeScript reducers/thunks, preserving package resolution.
 const cacheRoot = fileURLToPath(new URL('../node_modules/', import.meta.url))
 const output = await mkdtemp(resolve(cacheRoot, '.hm-store-tests-'))
-const files = ['store/authSlice', 'store/workspaceSlice', 'store/uiSlice', 'store/weatherSlice', 'store/mmoSlice', 'store/previewSlice', 'config/designPreview', 'pages/dashboard/weather/api', 'store/errors', 'lib/api', 'lib/preferences']
+const files = ['store/authSlice', 'store/workspaceSlice', 'store/uiSlice', 'store/weatherSlice', 'store/mmoSlice', 'store/contentSlice', 'store/videoSlice', 'store/automationSlice', 'store/previewSlice', 'config/designPreview', 'pages/dashboard/weather/api', 'store/errors', 'lib/api', 'lib/preferences']
 for (const file of files) {
   const source = await readFile(new URL(`../src/${file}.ts`, import.meta.url), 'utf8')
   let { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } })
@@ -157,6 +157,59 @@ test('MMO slice stores channels/campaigns/assets and updates cleanly on save and
   assert.equal(store.getState().mmo.channels.length, 0)
 })
 
+test('Content slice fetches, updates Kanban stage and deletes items cleanly', async () => {
+  const { contentReducer, fetchContentItems, saveContentItem, updateContentStage, deleteContentItem } = await load('store/contentSlice')
+  const store = configureStore({ reducer: { content: contentReducer } })
+  const item = { id: 'ct-1', channelId: null, campaignId: null, title: 'Video 1', hook: 'Hook', script: '', sourceUrl: '', outputUrl: '', stage: 'idea', priority: 'medium', scheduledAt: '', publishedUrl: '', tags: [] }
+  globalThis.fetch = async () => json({ items: [item] })
+  await store.dispatch(fetchContentItems()).unwrap()
+  assert.equal(store.getState().content.items.length, 1)
+  globalThis.fetch = async () => json({ ...item, stage: 'scheduled' })
+  await store.dispatch(updateContentStage({ id: 'ct-1', stage: 'scheduled' })).unwrap()
+  assert.equal(store.getState().content.items[0].stage, 'scheduled')
+  globalThis.fetch = async () => json({ ...item, title: 'Video 1 Updated', stage: 'scheduled' })
+  await store.dispatch(saveContentItem({ id: 'ct-1', content: { ...item, title: 'Video 1 Updated' } })).unwrap()
+  assert.equal(store.getState().content.items[0].title, 'Video 1 Updated')
+  globalThis.fetch = async () => new Response(null, { status: 204 })
+  await store.dispatch(deleteContentItem('ct-1')).unwrap()
+  assert.equal(store.getState().content.items.length, 0)
+})
+
+test('Video slice handles batch creation, SSE progress updates and preset management', async () => {
+  const { videoReducer, videoActions, fetchVideoData, createVideoBatch } = await load('store/videoSlice')
+  const store = configureStore({ reducer: { video: videoReducer } })
+  const job = { id: 'vj-1', contentItemId: null, presetId: null, sourceUrl: 'https://tiktok.com/1', options: { aspectRatio: '9:16', speed: 1, muteOriginal: false }, status: 'queued', progress: 0, attempts: 0, maxAttempts: 2, hasOutput: false, outputMeta: {}, errorMessage: '', expiresAt: null }
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/video/jobs/batch')) return json({ items: [job] }, 201)
+    if (String(url).includes('/video/integrations')) return json({ items: [{ key: 'OPENAI_API_KEY', label: 'OpenAI', category: 'api_key', configured: false, envName: 'OPENAI_API_KEY', note: '' }] })
+    return json({ items: [] })
+  }
+  await store.dispatch(fetchVideoData()).unwrap()
+  assert.equal(store.getState().video.integrations.length, 1)
+  await store.dispatch(createVideoBatch({ urls: ['https://tiktok.com/1'], options: job.options })).unwrap()
+  assert.equal(store.getState().video.jobs.length, 1)
+  store.dispatch(videoActions.upsertJobFromStream({ ...job, status: 'processing', progress: 65 }))
+  assert.equal(store.getState().video.jobs[0].progress, 65)
+})
+
+test('Automation slice fetches rules/logs, toggles and deletes rules cleanly', async () => {
+  const { automationReducer, fetchAutomationData, toggleAutomationRule, deleteAutomationRule } = await load('store/automationSlice')
+  const store = configureStore({ reducer: { automation: automationReducer } })
+  const rule = { id: 'ar-1', name: 'Rule 1', enabled: true, triggerType: 'schedule', triggerConfig: {}, actionType: 'create_task', actionConfig: {}, lastRunAt: null }
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/automation/logs')) return json({ items: [] })
+    return json({ items: [rule] })
+  }
+  await store.dispatch(fetchAutomationData()).unwrap()
+  assert.equal(store.getState().automation.rules.length, 1)
+  globalThis.fetch = async () => json({ ...rule, enabled: false })
+  await store.dispatch(toggleAutomationRule({ id: 'ar-1', enabled: false })).unwrap()
+  assert.equal(store.getState().automation.rules[0].enabled, false)
+  globalThis.fetch = async () => new Response(null, { status: 204 })
+  await store.dispatch(deleteAutomationRule('ar-1')).unwrap()
+  assert.equal(store.getState().automation.rules.length, 0)
+})
+
 test('Expired sessions and logout clear private data; account checking uses cookie credentials', async () => {
   const store = makeStore()
   globalThis.fetch = async (url, options) => {
@@ -214,4 +267,57 @@ test('MMO slice stores channels/campaigns/assets and updates cleanly on save and
   globalThis.fetch = async () => new Response(null, { status: 204 })
   await store.dispatch(deleteMmoEntry({ kind: 'channels', id: 'ch-1' })).unwrap()
   assert.equal(store.getState().mmo.channels.length, 0)
+})
+
+test('Content slice fetches, updates Kanban stage and deletes items cleanly', async () => {
+  const { contentReducer, fetchContentItems, saveContentItem, updateContentStage, deleteContentItem } = await load('store/contentSlice')
+  const store = configureStore({ reducer: { content: contentReducer } })
+  const item = { id: 'ct-1', channelId: null, campaignId: null, title: 'Video 1', hook: 'Hook', script: '', sourceUrl: '', outputUrl: '', stage: 'idea', priority: 'medium', scheduledAt: '', publishedUrl: '', tags: [] }
+  globalThis.fetch = async () => json({ items: [item] })
+  await store.dispatch(fetchContentItems()).unwrap()
+  assert.equal(store.getState().content.items.length, 1)
+  globalThis.fetch = async () => json({ ...item, stage: 'scheduled' })
+  await store.dispatch(updateContentStage({ id: 'ct-1', stage: 'scheduled' })).unwrap()
+  assert.equal(store.getState().content.items[0].stage, 'scheduled')
+  globalThis.fetch = async () => json({ ...item, title: 'Video 1 Updated', stage: 'scheduled' })
+  await store.dispatch(saveContentItem({ id: 'ct-1', content: { ...item, title: 'Video 1 Updated' } })).unwrap()
+  assert.equal(store.getState().content.items[0].title, 'Video 1 Updated')
+  globalThis.fetch = async () => new Response(null, { status: 204 })
+  await store.dispatch(deleteContentItem('ct-1')).unwrap()
+  assert.equal(store.getState().content.items.length, 0)
+})
+
+test('Video slice handles batch creation, SSE progress updates and preset management', async () => {
+  const { videoReducer, videoActions, fetchVideoData, createVideoBatch } = await load('store/videoSlice')
+  const store = configureStore({ reducer: { video: videoReducer } })
+  const job = { id: 'vj-1', contentItemId: null, presetId: null, sourceUrl: 'https://tiktok.com/1', options: { aspectRatio: '9:16', speed: 1, muteOriginal: false }, status: 'queued', progress: 0, attempts: 0, maxAttempts: 2, hasOutput: false, outputMeta: {}, errorMessage: '', expiresAt: null }
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/video/jobs/batch')) return json({ items: [job] }, 201)
+    if (String(url).includes('/video/integrations')) return json({ items: [{ key: 'OPENAI_API_KEY', label: 'OpenAI', category: 'api_key', configured: false, envName: 'OPENAI_API_KEY', note: '' }] })
+    return json({ items: [] })
+  }
+  await store.dispatch(fetchVideoData()).unwrap()
+  assert.equal(store.getState().video.integrations.length, 1)
+  await store.dispatch(createVideoBatch({ urls: ['https://tiktok.com/1'], options: job.options })).unwrap()
+  assert.equal(store.getState().video.jobs.length, 1)
+  store.dispatch(videoActions.upsertJobFromStream({ ...job, status: 'processing', progress: 65 }))
+  assert.equal(store.getState().video.jobs[0].progress, 65)
+})
+
+test('Automation slice fetches rules/logs, toggles and deletes rules cleanly', async () => {
+  const { automationReducer, fetchAutomationData, toggleAutomationRule, deleteAutomationRule } = await load('store/automationSlice')
+  const store = configureStore({ reducer: { automation: automationReducer } })
+  const rule = { id: 'ar-1', name: 'Rule 1', enabled: true, triggerType: 'schedule', triggerConfig: {}, actionType: 'create_task', actionConfig: {}, lastRunAt: null }
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/automation/logs')) return json({ items: [] })
+    return json({ items: [rule] })
+  }
+  await store.dispatch(fetchAutomationData()).unwrap()
+  assert.equal(store.getState().automation.rules.length, 1)
+  globalThis.fetch = async () => json({ ...rule, enabled: false })
+  await store.dispatch(toggleAutomationRule({ id: 'ar-1', enabled: false })).unwrap()
+  assert.equal(store.getState().automation.rules[0].enabled, false)
+  globalThis.fetch = async () => new Response(null, { status: 204 })
+  await store.dispatch(deleteAutomationRule('ar-1')).unwrap()
+  assert.equal(store.getState().automation.rules.length, 0)
 })

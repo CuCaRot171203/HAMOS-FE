@@ -42,6 +42,68 @@ export type MmoAsset = { id: string; channelId: string | null; kind: MmoAssetKin
 export type MmoPnlBucket = { income: number; expense: number; net: number; roiPercent: number | null; count: number }
 export type MmoPnlResponse = { summary: MmoPnlBucket; byChannel: Record<string, MmoPnlBucket>; byCampaign: Record<string, MmoPnlBucket> }
 
+export type ContentStage = 'idea' | 'sourcing' | 'editing' | 'scheduled' | 'published'
+export type ContentPriority = 'low' | 'medium' | 'high'
+export type ContentItem = {
+  id: string
+  channelId: string | null
+  campaignId: string | null
+  title: string
+  hook: string
+  script: string
+  sourceUrl: string
+  outputUrl: string
+  stage: ContentStage
+  priority: ContentPriority
+  scheduledAt: string
+  publishedUrl: string
+  tags: string[]
+  createdAt?: string
+}
+
+export type VideoAspectRatio = 'original' | '9:16' | '16:9'
+export type VideoJobStatus = 'queued' | 'downloading' | 'processing' | 'done' | 'failed' | 'canceled' | 'expired'
+export type VideoJobOptions = {
+  aspectRatio: VideoAspectRatio
+  speed: number
+  muteOriginal: boolean
+  trimStart?: number
+  trimEnd?: number
+}
+export type VideoJob = {
+  id: string
+  contentItemId: string | null
+  presetId: string | null
+  sourceUrl: string
+  options: VideoJobOptions
+  status: VideoJobStatus
+  progress: number
+  attempts: number
+  maxAttempts: number
+  hasOutput: boolean
+  outputMeta: { sizeBytes?: number }
+  errorMessage: string
+  expiresAt: string | null
+  createdAt?: string
+}
+export type VideoPreset = { id: string; name: string; options: VideoJobOptions; createdAt?: string }
+export type VideoIntegration = { key: string; label: string; category: 'local_tool' | 'api_key'; configured: boolean; envName: string; note: string }
+
+export type AutomationTriggerType = 'rss_feed' | 'schedule' | 'video_job_done' | 'webhook'
+export type AutomationActionType = 'create_video_job' | 'create_content_card' | 'create_task' | 'notify_telegram' | 'notify_discord'
+export type AutomationRule = {
+  id: string
+  name: string
+  enabled: boolean
+  triggerType: AutomationTriggerType
+  triggerConfig: Record<string, string | number | boolean>
+  actionType: AutomationActionType
+  actionConfig: Record<string, string | number | boolean>
+  lastRunAt: string | null
+  createdAt?: string
+}
+export type AutomationLog = { id: string; ruleId: string; status: 'success' | 'error'; summary: string; createdAt: string }
+
 async function list<T>(kind: Kind): Promise<T[]> {
   const items: T[] = []
   let offset: number | null = 0

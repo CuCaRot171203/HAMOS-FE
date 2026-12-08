@@ -291,3 +291,27 @@
 .dash-mmo-page { display: grid; gap: 20px; }
 .dash-mmo-pnl { display: grid; gap: 20px; padding-top: 8px; }
 .dash-secret-box { margin: 0; padding: 16px; border-radius: 14px; background: var(--dash-soft); border: 1px solid var(--glass-inner-rim); font-family: var(--font-mono, monospace); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dash-content-page { display: grid; gap: 20px; }
+.dash-content-board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 16px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+.dash-content-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+@media (max-width: 1200px) {
+  .dash-content-board { grid-template-columns: repeat(3, minmax(220px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .dash-content-board { grid-template-columns: minmax(0, 1fr); }
+}
+.dash-video-page { display: grid; gap: 20px; }
+.dash-video-batch { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; align-items: end; }
+.dash-video-batch-urls, .dash-video-batch-opts { display: grid; gap: 12px; }
+.dash-video-url { display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-progress { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+.dash-progress-bar { height: 8px; border-radius: 999px; background: var(--brand); transition: width .2s ease; }
+.dash-preset-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.dash-tag-del { margin-left: 6px; background: transparent; border: 0; color: inherit; cursor: pointer; padding: 0 2px; }
+.dash-integration-list { display: grid; gap: 12px; }
+.dash-integration-item { padding: 14px; border-radius: 14px; background: var(--dash-soft); border: 1px solid var(--glass-inner-rim); }
+.dash-integration-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+@media (max-width: 900px) {
+  .dash-video-batch { grid-template-columns: minmax(0, 1fr); }
+}
+.dash-automation-page { display: grid; gap: 20px; }

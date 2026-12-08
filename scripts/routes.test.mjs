@@ -7,7 +7,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const { isDashboardPath, resolveDashboardView, canonicalDashboardUrl } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
 
 test('Direct dashboard URLs resolve to the correct section and reject unrelated routes', () => {
-  for (const [path, view] of [['/dashboard', 'overview'], ['/work', 'tasks'], ['/timeline', 'events'], ['/finance', 'transactions'], ['/mmo', 'mmo']]) {
+  for (const [path, view] of [['/dashboard', 'overview'], ['/work', 'tasks'], ['/timeline', 'events'], ['/finance', 'transactions'], ['/mmo', 'mmo'], ['/content', 'content'], ['/video-studio', 'video'], ['/automation', 'automation']]) {
     assert.equal(isDashboardPath(path), true)
     assert.equal(resolveDashboardView(path), view)
     assert.equal(resolveDashboardView(`${path}/`), view)

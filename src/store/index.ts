@@ -4,6 +4,9 @@ import { workspaceReducer } from './workspaceSlice'
 import { uiActions, uiReducer } from './uiSlice'
 import { weatherReducer } from './weatherSlice'
 import { mmoReducer } from './mmoSlice'
+import { contentReducer } from './contentSlice'
+import { videoReducer } from './videoSlice'
+import { automationReducer } from './automationSlice'
 import { previewReducer } from './previewSlice'
 import { writePreference } from '../lib/preferences'
 
@@ -17,7 +20,7 @@ preferences.startListening({
   },
 })
 export const store = configureStore({
-  reducer: { auth: authReducer, workspace: workspaceReducer, ui: uiReducer, weather: weatherReducer, mmo: mmoReducer, previewWorkspace: previewReducer },
+  reducer: { auth: authReducer, workspace: workspaceReducer, ui: uiReducer, weather: weatherReducer, mmo: mmoReducer, content: contentReducer, video: videoReducer, automation: automationReducer, previewWorkspace: previewReducer },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(preferences.middleware),
   devTools: import.meta.env.DEV,
 })
